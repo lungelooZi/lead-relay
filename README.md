@@ -1,19 +1,18 @@
 # Lead Relay
 
-Lead Relay helps small service businesses track inbound enquiries, follow up with customers, and move leads toward a booking. The first demo uses a fictional cleaning business in Cape Town.
+I'm building Lead Relay to help small service businesses keep track of enquiries and turn more of them into bookings. In appointment setting, I've seen how easy it is to miss a callback when you're working through a long list of leads. I wanted one place to see who needs a follow-up, what the customer asked for, and what should happen next.
 
-## What works today
+I'm building this over seven days, with a feature I can demo at the end of each day. I started with a fictional cleaning business in Cape Town so I could build around a real workflow using sample data.
 
-- Capture a customer’s name, service, suburb, and enquiry.
-- Review enquiries and recent activity in a three-panel workspace.
-- Move leads through **New enquiry**, **Contacted**, **Follow-up due**, **Booked**, and **Closed**.
-- See new enquiries and leads marked for follow-up in **Today**, or browse all stages in **Pipeline**.
+## What I've built so far
 
-## Where the AI fits
+On Day 1, I built the enquiry form, lead workspace, and pipeline. I can add a new enquiry, open the customer's message, and update their stage as it moves from **New enquiry** to **Booked** or **Closed**. The **Today** view brings new enquiries and leads marked for follow-up into one place.
 
-The planned LangGraph agent will read the enquiry, conversation history, and business rules before proposing a next action. It can ask for missing details, recommend a callback, propose an available slot, or hand the enquiry to a person. Customer-facing drafts will go to a teammate for review before simulated delivery. The backend will validate actions, prevent duplicate tasks when events are retried, and check booking availability.
+## What I'm building next
 
-For example, if Thandi asks for a deep clean in Bellville, the agent could draft a question about the number of bedrooms. A teammate reviews it, then a simulated customer reply gives the agent enough context to decide what to do next.
+I'm adding an AI agent that reads each enquiry, checks the lead's history and the business rules, and suggests what to do next. That might mean asking a question, scheduling a callback, proposing an available slot, or handing the enquiry to a teammate.
+
+For example, if Thandi asks for a deep clean in Bellville and leaves out the bedroom count, the agent can draft a short question. A teammate can edit, approve, or reject it. When a simulated reply comes in, the agent can pick up the conversation and decide what to do next. I'll use the backend to check slot availability and make sure retrying an event doesn't create duplicate tasks.
 
 ## Run locally
 
@@ -36,7 +35,7 @@ In a second terminal, enter `web`, run `npm ci`, then run `npm run dev`.
 
 </details>
 
-**Try the Day 1 workflow.** Open Thandi’s enquiry or create one, change its stage, then find it in the matching **Pipeline** column. Reload to confirm the stage persisted.
+**Try my Day 1 demo.** Open Thandi’s enquiry or create one, change its stage, then find it in the matching **Pipeline** column. Reload to confirm the stage persisted.
 
 ## Seven-day roadmap
 
