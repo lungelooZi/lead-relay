@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: leads
+      POSTGRES_PASSWORD: local_demo
+      POSTGRES_DB: leads
+    volumes:
+      - leads_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leads"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql+psycopg://leads:local_demo@db/leads
+      SEED_DEMO: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ./web
+    environment:
+      API_PROXY: http://api:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - api
+volumes:
+  leads_data:
