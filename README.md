@@ -14,6 +14,8 @@ On Day 1, I built the enquiry form, lead workspace, and pipeline. I can add a ne
 
 On Day 2, I added a **Suggest next action** button to the lead workspace. My LangGraph workflow checks the enquiry, service, and stage against the cleaning demo's rules. It can draft a bedroom-count question, flag a callback request, hand an enquiry to a teammate for review, or show that a booked or closed enquiry needs no follow-up. This version uses rules and runs without a language model or API key.
 
+I also added quote requests to the demo. If a customer asks how much a clean costs and includes the bedroom count, I get a quote review suggestion and a short reply I can use. If the bedroom count is missing, the assistant asks for it. When the customer asks for a call, I see that request first so I can follow up the way they asked.
+
 ## What I'm building next
 
 I plan to add language-model interpretation and lead history to the assistant. That might mean asking a question, scheduling a callback, proposing an available slot, or handing the enquiry to a teammate.
