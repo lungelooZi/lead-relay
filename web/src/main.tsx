@@ -167,6 +167,7 @@ function App() {
 const actionLabels = {
   ask_bedrooms: 'Ask for the bedroom count',
   propose_callback: 'Review callback request',
+  review_quote: 'Review quote request',
   handoff: 'Review with a teammate',
   no_action: 'No follow-up needed',
 }
