@@ -12,9 +12,11 @@ I'm starting with owner-operated service businesses and small appointment-settin
 
 On Day 1, I built the enquiry form, lead workspace, and pipeline. I can add a new enquiry, open the customer's message, and update their stage as it moves from **New enquiry** to **Booked** or **Closed**. The **Today** view brings new enquiries and leads marked for follow-up into one place. I also added search by name, service, or suburb, a stage filter, and a way to correct an enquiry without changing its pipeline stage.
 
+On Day 2, I added a **Suggest next action** button to the lead workspace. My LangGraph workflow checks the enquiry, service, and stage against the cleaning demo's rules. It can draft a bedroom-count question, flag a callback request, hand an enquiry to a teammate for review, or show that a booked or closed enquiry needs no follow-up. This version uses rules and runs without a language model or API key.
+
 ## What I'm building next
 
-I'm adding an AI agent that reads each enquiry, checks the lead's history and the business rules, and suggests what to do next. That might mean asking a question, scheduling a callback, proposing an available slot, or handing the enquiry to a teammate.
+I plan to add language-model interpretation and lead history to the assistant. That might mean asking a question, scheduling a callback, proposing an available slot, or handing the enquiry to a teammate.
 
 For example, if Thandi asks for a deep clean in Bellville and leaves out the bedroom count, the agent can draft a short question. A teammate can edit, approve, or reject it. When a simulated reply comes in, the agent can pick up the conversation and decide what to do next. I'll use the backend to check slot availability and make sure retrying an event doesn't create duplicate tasks.
 
@@ -43,7 +45,7 @@ I plan to put the services, qualification questions, business hours, and follow-
 | Workspace | React, TypeScript, Vite | Enquiry form, lead details, **Today** view, and pipeline. |
 | API | Python, FastAPI | Validates enquiries and saves lead stage changes. |
 | Data | SQLAlchemy, PostgreSQL, SQLite | PostgreSQL is configured for Docker Compose. SQLite supports a lighter local setup. |
-| Agent | LangGraph and a language model | Planned workflow for choosing actions and resuming after a review or customer reply. |
+| Assistant | LangGraph | Runs cleaning rules to suggest an action and explain why. |
 
 ## Run locally
 
@@ -68,12 +70,14 @@ In a second terminal, enter `web`, run `npm ci`, then run `npm run dev`.
 
 **Try my Day 1 demo.** Open Thandi’s enquiry or create one, change its stage, then find it in the matching **Pipeline** column. Then search by suburb, open **Edit enquiry**, and correct a detail. Reload to confirm the stage and changes persisted.
 
+**Try my Day 2 demo.** Open Thandi’s enquiry and click **Suggest next action** to see the bedroom-count draft. Edit the message to say “I have three bedrooms. Please call me after 5.” and run the assistant again to see the callback suggestion.
+
 ## Seven-day roadmap
 
 | Day | Milestone | Status |
 | --- | --- | --- |
 | 1 | Enquiry intake, lead workspace, and pipeline | Built |
-| 2 | LangGraph agent that proposes the next action | Planned |
+| 2 | LangGraph assistant that proposes the next action | Built |
 | 3 | Timed callbacks, overdue follow-ups, and retry-safe task creation | Planned |
 | 4 | Human review of drafts and simulated customer replies | Planned |
 | 5 | Availability checks and booking confirmation | Planned |

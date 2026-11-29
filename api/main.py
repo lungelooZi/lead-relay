@@ -9,6 +9,8 @@ from sqlalchemy import DateTime, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from typing import Annotated
 
+from assistant import Suggestion, assistant
+
 engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///./leads.db"))
 
 Stage = Literal["New enquiry", "Contacted", "Follow-up due", "Booked", "Closed"]
@@ -124,3 +126,14 @@ def change_stage(lead_id: int, change: StageChange, db: Database):
         db.commit()
         db.refresh(lead)
     return lead
+
+
+@app.get("/api/leads/{lead_id}/suggestion", response_model=Suggestion)
+def suggest_action(lead_id: int, db: Database):
+    lead = find_lead(lead_id, db)
+    result = assistant.invoke({
+        "service": lead.service,
+        "message": lead.message,
+        "stage": lead.stage,
+    })
+    return result["suggestion"]
