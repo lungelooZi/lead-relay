@@ -59,6 +59,27 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(suggestion["action"], "propose_callback")
         self.assertIsNone(suggestion["draft"])
 
+    def test_callback_request_takes_priority_over_missing_bedroom_count(self):
+        response = self.client.put(
+            self.path, json={**self.enquiry, "message": "Please call me after 5."}
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(self.suggestion()["action"], "propose_callback")
+
+    def test_quote_request_asks_for_missing_details_before_review(self):
+        for message, action in (
+            ("How much for a deep clean?", "ask_bedrooms"),
+            ("How much for a deep clean of three bedrooms?", "review_quote"),
+        ):
+            with self.subTest(message=message):
+                response = self.client.put(
+                    self.path, json={**self.enquiry, "message": message}
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+                suggestion = self.suggestion()
+                self.assertEqual(suggestion["action"], action)
+                self.assertTrue(suggestion["draft"])
+
     def test_unrecognised_service_is_referred_for_review(self):
         response = self.client.put(
             self.path, json={**self.enquiry, "service": "Web design"}
