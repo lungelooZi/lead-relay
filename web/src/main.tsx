@@ -144,11 +144,9 @@ function App() {
           </> : <p className="muted">Select a lead to see its enquiry.</p>}
         </section>
         <aside className="panel">
-          <h2>AI assistant</h2>
-          <div className="agent-card"><span className="mark pale">✧</span>
-            <h3>Agent starts on Day 2</h3>
-            <p className="muted">Suggested next actions and customer drafts will appear here once the agent is connected.</p>
-          </div>
+          <h2>Follow-up assistant</h2>
+          {lead ? <FollowUpAssistant key={JSON.stringify([lead.id, lead.service, lead.message, lead.stage])} leadId={lead.id} disabled={busy} />
+            : <p className="muted">Select an enquiry to get a suggestion.</p>}
         </aside>
       </div> : <div className="pipeline">
         {(view === 'Today' ? ['New enquiry', 'Follow-up due'] : stages).map(stage => {
@@ -164,6 +162,49 @@ function App() {
     </main>
     {form && <EnquiryDialog lead={form === 'new' ? undefined : form} busy={busy} error={error} close={() => { setForm(undefined); setError('') }} save={save} />}
   </>
+}
+
+const actionLabels = {
+  ask_bedrooms: 'Ask for the bedroom count',
+  propose_callback: 'Review callback request',
+  handoff: 'Review with a teammate',
+  no_action: 'No follow-up needed',
+}
+
+type Suggestion = {
+  action: keyof typeof actionLabels
+  reason: string
+  draft: string | null
+}
+
+function FollowUpAssistant({ leadId, disabled }: { leadId: number; disabled: boolean }) {
+  const [suggestion, setSuggestion] = useState<Suggestion>()
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function suggest() {
+    setLoading(true)
+    setFailed(false)
+    try {
+      setSuggestion(await request<Suggestion>('/' + leadId + '/suggestion'))
+    } catch {
+      setFailed(true)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return <div className="agent-card">
+    <button type="button" className="primary" onClick={suggest} disabled={disabled || loading || !!suggestion}>
+      {loading ? 'Checking enquiry…' : 'Suggest next action'}
+    </button>
+    {failed && <p className="error" role="alert">Could not get a suggestion. Try again.</p>}
+    {suggestion && <div role="status">
+      <h3>{actionLabels[suggestion.action]}</h3>
+      <p className="muted">{suggestion.reason}</p>
+      {suggestion.draft && <><h4>Customer draft</h4><div className="message">{suggestion.draft}</div></>}
+    </div>}
+  </div>
 }
 
 function EnquiryDialog({ lead, busy, error, close, save }: {
