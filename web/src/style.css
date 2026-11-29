@@ -63,3 +63,8 @@ input, textarea { padding: 9px; border: 1px solid var(--line); border-radius: 8p
   header { flex-wrap: wrap; gap: 8px; }
   .workspace { grid-template-columns: 1fr; }
 }
+
+.lead-filters { display: grid; gap: 8px; margin-bottom: 12px; }
+.lead-filters select { width: 100%; }
+.edit-enquiry { margin-top: 14px; }
+.notice { color: #174f9e; margin-bottom: 14px; }

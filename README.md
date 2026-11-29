@@ -10,7 +10,7 @@ I'm starting with owner-operated service businesses and small appointment-settin
 
 ## What I've built so far
 
-On Day 1, I built the enquiry form, lead workspace, and pipeline. I can add a new enquiry, open the customer's message, and update their stage as it moves from **New enquiry** to **Booked** or **Closed**. The **Today** view brings new enquiries and leads marked for follow-up into one place.
+On Day 1, I built the enquiry form, lead workspace, and pipeline. I can add a new enquiry, open the customer's message, and update their stage as it moves from **New enquiry** to **Booked** or **Closed**. The **Today** view brings new enquiries and leads marked for follow-up into one place. I also added search by name, service, or suburb, a stage filter, and a way to correct an enquiry without changing its pipeline stage.
 
 ## What I'm building next
 
@@ -66,7 +66,7 @@ In a second terminal, enter `web`, run `npm ci`, then run `npm run dev`.
 
 </details>
 
-**Try my Day 1 demo.** Open Thandi’s enquiry or create one, change its stage, then find it in the matching **Pipeline** column. Reload to confirm the stage persisted.
+**Try my Day 1 demo.** Open Thandi’s enquiry or create one, change its stage, then find it in the matching **Pipeline** column. Then search by suburb, open **Edit enquiry**, and correct a detail. Reload to confirm the stage and changes persisted.
 
 ## Seven-day roadmap
 

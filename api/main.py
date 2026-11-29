@@ -73,7 +73,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Lead Follow-Up", lifespan=lifespan)
+app = FastAPI(title="Lead Relay", lifespan=lifespan)
 
 
 def database():
@@ -98,11 +98,26 @@ def create_lead(enquiry: Enquiry, db: Database):
     return lead
 
 
-@app.patch("/api/leads/{lead_id}/stage", response_model=LeadView)
-def change_stage(lead_id: int, change: StageChange, db: Database):
+@app.put("/api/leads/{lead_id}", response_model=LeadView)
+def update_enquiry(lead_id: int, enquiry: Enquiry, db: Database):
+    lead = find_lead(lead_id, db)
+    for field, value in enquiry.model_dump().items():
+        setattr(lead, field, value)
+    db.commit()
+    db.refresh(lead)
+    return lead
+
+
+def find_lead(lead_id: int, db: Session) -> Lead:
     lead = db.get(Lead, lead_id)
     if lead is None:
         raise HTTPException(status_code=404, detail="Lead not found")
+    return lead
+
+
+@app.patch("/api/leads/{lead_id}/stage", response_model=LeadView)
+def change_stage(lead_id: int, change: StageChange, db: Database):
+    lead = find_lead(lead_id, db)
     if lead.stage != change.stage:
         lead.stage = change.stage
         lead.stage_changed_at = utc_now()

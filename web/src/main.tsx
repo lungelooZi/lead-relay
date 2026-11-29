@@ -37,11 +37,19 @@ function App() {
   const [leads, setLeads] = useState<Lead[]>([])
   const [selected, setSelected] = useState<number>()
   const [view, setView] = useState('Leads')
-  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState<'new' | Lead>()
+  const [query, setQuery] = useState('')
+  const [stageFilter, setStageFilter] = useState<Stage | ''>('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const lead = leads.find(item => item.id === selected)
+  const term = query.trim().toLowerCase()
+  const visibleLeads = leads.filter(item =>
+    (!stageFilter || item.stage === stageFilter) &&
+    [item.name, item.service, item.suburb].some(value => value.toLowerCase().includes(term))
+  )
+  const lead = visibleLeads.find(item => item.id === selected) ?? visibleLeads[0]
 
   useEffect(() => {
     request<Lead[]>('').then(items => {
@@ -52,14 +60,17 @@ function App() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!form) return
     setBusy(true)
     setError('')
     try {
-      const created = await request<Lead>('', 'POST', Object.fromEntries(new FormData(event.currentTarget)))
-      setLeads(items => [created, ...items])
-      setSelected(created.id)
-      setView('Leads')
-      setShowForm(false)
+      const editing = form !== 'new'
+      const details = Object.fromEntries(new FormData(event.currentTarget))
+      const saved = await request<Lead>(editing ? '/' + form.id : '', editing ? 'PUT' : 'POST', details)
+      setLeads(items => editing ? items.map(item => item.id === saved.id ? saved : item) : [saved, ...items])
+      openLead(saved.id)
+      setNotice(editing ? 'Enquiry updated.' : 'Enquiry saved.')
+      setForm(undefined)
     } catch (reason) {
       setError((reason as Error).message)
     } finally {
@@ -81,12 +92,14 @@ function App() {
   }
 
   function openLead(id: number) {
+    setQuery('')
+    setStageFilter('')
     setSelected(id)
     setView('Leads')
   }
 
   return <>
-    <header><div className="brand"><span className="mark">✧</span> Lead Follow-Up</div>
+    <header><div className="brand"><span className="mark">✧</span> Lead Relay</div>
       <nav aria-label="Workspace">{['Today', 'Leads', 'Pipeline'].map(name =>
         <button key={name} aria-current={view === name ? 'page' : undefined} onClick={() => setView(name)}>{name}</button>
       )}</nav>
@@ -94,15 +107,24 @@ function App() {
     <main>
       <div className="page-title">
         <h1>{view === 'Leads' ? 'Lead workspace' : view}</h1>
-        <button className="primary" onClick={() => setShowForm(true)}>+ New enquiry</button>
+        <button className="primary" disabled={busy || loading} onClick={() => { setError(''); setNotice(''); setForm('new') }}>+ New enquiry</button>
       </div>
-      {error && !showForm && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="notice" role="status">{notice}</p>}
+      {error && !form && <p className="error" role="alert">{error}</p>}
       {loading ? <p role="status">Loading enquiries…</p> : view === 'Leads' ? <div className="workspace">
         <aside className="panel">
           <h2>Leads <span className="count">{leads.length}</span></h2>
-          {leads.map(item => <button className="lead-row" key={item.id} aria-pressed={selected === item.id} onClick={() => openLead(item.id)}>
+          <div className="lead-filters">
+            <input type="search" aria-label="Search leads by name, service or suburb" placeholder="Search leads" value={query} onChange={event => setQuery(event.target.value)} />
+            <select aria-label="Filter by stage" value={stageFilter} onChange={event => setStageFilter(event.target.value as Stage | '')}>
+              <option value="">All stages</option>
+              {stages.map(stage => <option key={stage}>{stage}</option>)}
+            </select>
+          </div>
+          {visibleLeads.map(item => <button className="lead-row" key={item.id} aria-pressed={lead?.id === item.id} onClick={() => setSelected(item.id)}>
             <strong>{item.name}</strong><span>{item.service} · {item.suburb}</span>
           </button>)}
+          {leads.length > 0 && !visibleLeads.length && <p className="muted">No leads match your search and filters.</p>}
           {!leads.length && <p className="muted">Create an enquiry to get started.</p>}
         </aside>
         <section className="panel conversation">
@@ -112,6 +134,7 @@ function App() {
                 {stages.map(stage => <option key={stage}>{stage}</option>)}
               </select>
             </div>
+            <button className="edit-enquiry" disabled={busy} onClick={() => { setError(''); setNotice(''); setForm(lead) }}>Edit enquiry</button>
             <div className="message">{lead.message}</div>
             <p className="muted timestamp">{time(lead.created_at)} SAST</p>
             <div className="activity"><h3>Activity</h3><ul>
@@ -139,11 +162,12 @@ function App() {
         })}
       </div>}
     </main>
-    {showForm && <EnquiryDialog busy={busy} error={error} close={() => { setShowForm(false); setError('') }} save={save} />}
+    {form && <EnquiryDialog lead={form === 'new' ? undefined : form} busy={busy} error={error} close={() => { setForm(undefined); setError('') }} save={save} />}
   </>
 }
 
-function EnquiryDialog({ busy, error, close, save }: {
+function EnquiryDialog({ lead, busy, error, close, save }: {
+  lead?: Lead
   busy: boolean
   error: string
   close: () => void
@@ -152,11 +176,12 @@ function EnquiryDialog({ busy, error, close, save }: {
   return <dialog ref={dialog => { if (dialog && !dialog.open) dialog.showModal() }} aria-labelledby="enquiry-title"
     onCancel={event => { event.preventDefault(); if (!busy) close() }}>
     <form onSubmit={save}>
-      <h2 id="enquiry-title">New enquiry</h2>
-      <label>Customer name<input name="name" autoFocus required maxLength={100} /></label>
-      <label>Service<select name="service"><option>Deep cleaning</option><option>Move-out clean</option><option>Regular cleaning</option></select></label>
-      <label>Suburb<input name="suburb" required maxLength={100} /></label>
-      <label>Customer message<textarea name="message" required maxLength={2000} rows={4} /></label>
+      <h2 id="enquiry-title">{lead ? 'Edit enquiry' : 'New enquiry'}</h2>
+      <label>Customer name<input name="name" defaultValue={lead?.name} autoFocus required maxLength={100} /></label>
+      <label>Service<select name="service" defaultValue={lead?.service}>
+        {lead && !['Deep cleaning', 'Move-out clean', 'Regular cleaning'].includes(lead.service) && <option>{lead.service}</option>}<option>Deep cleaning</option><option>Move-out clean</option><option>Regular cleaning</option></select></label>
+      <label>Suburb<input name="suburb" defaultValue={lead?.suburb} required maxLength={100} /></label>
+      <label>Customer message<textarea name="message" defaultValue={lead?.message} required maxLength={2000} rows={4} /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="actions"><button type="button" disabled={busy} onClick={close}>Cancel</button>
         <button className="primary" disabled={busy}>{busy ? 'Saving…' : 'Save enquiry'}</button></div>
