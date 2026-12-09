@@ -26,7 +26,7 @@ jobs:
 
       - name: Build image
         run: |
-          docker build \
+          docker build --provenance=false --platform linux/amd64 \
             --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
             --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             --label "org.opencontainers.image.description=Lead Relay FastAPI backend" \
